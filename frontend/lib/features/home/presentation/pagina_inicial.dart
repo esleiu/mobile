@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:quem_e_o_impostor/core/constants/ativos_pixel.dart';
+import 'package:quem_e_o_impostor/core/navigation/rotas_nomeadas_app.dart';
 import 'package:quem_e_o_impostor/core/constants/ativos_png_pixel.dart';
 import 'package:quem_e_o_impostor/core/navigation/rota_pagina_app.dart';
 import 'package:quem_e_o_impostor/features/activities/presentation/pagina_atividade_api_persistencia.dart';
@@ -167,6 +168,14 @@ class HomePage extends StatelessWidget {
                               arquivo:
                                   'lib/features/activities/presentation/pagina_atividade_api_persistencia.dart',
                             ),
+                            const SizedBox(height: 8),
+                            const _AtividadeInfoItem(
+                              titulo: 'Estado Global',
+                              descricao:
+                                  'Demo com Provider + ChangeNotifier, compartilhando estado entre widgets e telas sem usar setState.',
+                              arquivo:
+                                  'lib/features/global_state/presentation/pagina_estado_global_demo.dart',
+                            ),
                             const SizedBox(height: 12),
                             AppButton(
                               text: 'Tela de Layout',
@@ -199,6 +208,36 @@ class HomePage extends StatelessWidget {
                                 context,
                                 const AtividadeApiPersistenciaPage(),
                               ),
+                            ),
+                            const SizedBox(height: 8),
+                            AppButton(
+                              text: 'Atividade de Navegacao',
+                              pixelAsset: PixelAssets.search,
+                              pngAsset: PixelPngAssets.consoleC,
+                              badgePixelAsset: PixelAssets.settings,
+                              onPressed: () => Navigator.of(
+                                context,
+                              ).pushNamed(AppRoutes.navigationDemoLogin),
+                            ),
+                            const SizedBox(height: 8),
+                            AppButton(
+                              text: 'Antes com setState',
+                              pixelAsset: PixelAssets.history,
+                              pngAsset: PixelPngAssets.randomB,
+                              badgePixelAsset: PixelAssets.alert,
+                              onPressed: () => Navigator.of(
+                                context,
+                              ).pushNamed(AppRoutes.localStateBefore),
+                            ),
+                            const SizedBox(height: 8),
+                            AppButton(
+                              text: 'Atividade de Estado Global',
+                              pixelAsset: PixelAssets.sync,
+                              pngAsset: PixelPngAssets.randomC,
+                              badgePixelAsset: PixelAssets.players,
+                              onPressed: () => Navigator.of(
+                                context,
+                              ).pushNamed(AppRoutes.globalStateDemo),
                             ),
                           ],
                         ),

@@ -19,15 +19,18 @@ class AppCard extends StatelessWidget {
           right: BorderSide(color: Colors.black, width: 2),
         ),
       ),
-      child: Container(
-        decoration: const BoxDecoration(
-          border: Border(
-            bottom: BorderSide(color: Color(0xFF808080), width: 1),
-            right: BorderSide(color: Color(0xFF808080), width: 1),
+      child: Material(
+        color: const Color(0xFFC0C0C0),
+        child: Container(
+          decoration: const BoxDecoration(
+            border: Border(
+              bottom: BorderSide(color: Color(0xFF808080), width: 1),
+              right: BorderSide(color: Color(0xFF808080), width: 1),
+            ),
           ),
+          padding: const EdgeInsets.all(12),
+          child: child,
         ),
-        padding: const EdgeInsets.all(12),
-        child: child,
       ),
     );
   }

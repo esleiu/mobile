@@ -17,10 +17,11 @@ quem_e_o_impostor/
 - **Persistencia local:** SharedPreferences
 - **HTTP client:** `http`
 - **Audio:** `audioplayers`
+- **Estado global:** Provider + ChangeNotifier
 
 ## Backend
 
-Pasta: [`backend`](C:/Users/bbbrr/Downloads/teste/quem_e_o_impostor/backend)
+Pasta: [`backend`](backend)
 
 ### Rotas
 
@@ -45,11 +46,11 @@ Servidor sobe em: `http://localhost:3000`
 
 ## Frontend (Flutter)
 
-Pasta: [`frontend`](C:/Users/bbbrr/Downloads/teste/quem_e_o_impostor/frontend)
+Pasta: [`frontend`](frontend)
 
 ### URL da API
 
-Configurada em [`configuracao_api.dart`](C:/Users/bbbrr/Downloads/teste/quem_e_o_impostor/frontend/lib/core/services/configuracao_api.dart):
+Configurada em [`configuracao_api.dart`](frontend/lib/core/services/configuracao_api.dart):
 
 - Padrao (emulador Android): `http://10.0.2.2:3000`
 - Pode sobrescrever com `--dart-define=API_BASE_URL=...`
@@ -112,6 +113,7 @@ flutter run --dart-define=API_BASE_URL=http://192.168.0.20:3000
 - `ultimos_jogadores`
 - `historico_partidas`
 - `tema_escuro`
+- `tema_terminal`
 - chaves de demo (atividade API + persistencia)
 
 ## Telas principais
@@ -127,12 +129,14 @@ flutter run --dart-define=API_BASE_URL=http://192.168.0.20:3000
 - Atividade Layout
 - Atividade Eventos
 - Atividade API + Persistencia
+- Atividade Navegacao
+- Atividade Estado Global
 
 ## Detalhamento das telas de atividade
 
 ### 1) Atividade de Layout Responsivo
 
-- **Tela:** [pagina_atividade_layout.dart](C:/Users/bbbrr/Downloads/teste/quem_e_o_impostor/frontend/lib/features/activities/presentation/pagina_atividade_layout.dart)
+- **Tela:** [pagina_atividade_layout.dart](frontend/lib/features/activities/presentation/pagina_atividade_layout.dart)
 - **Objetivo:** demonstrar estrutura de widgets e responsividade minima.
 - **O que ela mostra:**
   - 3 secoes visuais (cabecalho, conteudo e acoes);
@@ -144,7 +148,7 @@ flutter run --dart-define=API_BASE_URL=http://192.168.0.20:3000
 
 ### 2) Atividade de Tratamento de Eventos
 
-- **Tela:** [pagina_atividade_eventos.dart](C:/Users/bbbrr/Downloads/teste/quem_e_o_impostor/frontend/lib/features/activities/presentation/pagina_atividade_eventos.dart)
+- **Tela:** [pagina_atividade_eventos.dart](frontend/lib/features/activities/presentation/pagina_atividade_eventos.dart)
 - **Objetivo:** demonstrar ciclo de eventos (acao -> processamento -> feedback).
 - **Eventos implementados:**
   - `TextField` com `onChanged` e validacao em tempo real (minimo 3 caracteres);
@@ -157,7 +161,7 @@ flutter run --dart-define=API_BASE_URL=http://192.168.0.20:3000
 
 ### 3) Atividade de API + Persistencia Local
 
-- **Tela:** [pagina_atividade_api_persistencia.dart](C:/Users/bbbrr/Downloads/teste/quem_e_o_impostor/frontend/lib/features/activities/presentation/pagina_atividade_api_persistencia.dart)
+- **Tela:** [pagina_atividade_api_persistencia.dart](frontend/lib/features/activities/presentation/pagina_atividade_api_persistencia.dart)
 - **Objetivo:** comprovar consumo de API e armazenamento local no dispositivo.
 - **Bloco API:**
   - busca categorias no backend (`GET /categorias`);
@@ -166,8 +170,43 @@ flutter run --dart-define=API_BASE_URL=http://192.168.0.20:3000
   - salva, carrega e limpa anotacao de teste com `SharedPreferences`;
   - feedback visual com `SnackBar`.
 - **Servicos relacionados:**
-  - [servico_api_palavra.dart](C:/Users/bbbrr/Downloads/teste/quem_e_o_impostor/frontend/lib/core/services/servico_api_palavra.dart)
-  - [servico_armazenamento.dart](C:/Users/bbbrr/Downloads/teste/quem_e_o_impostor/frontend/lib/core/services/servico_armazenamento.dart)
+  - [servico_api_palavra.dart](frontend/lib/core/services/servico_api_palavra.dart)
+  - [servico_armazenamento.dart](frontend/lib/core/services/servico_armazenamento.dart)
+
+### 4) Atividade de Navegacao
+
+- **Telas:**
+  - [pagina_login_navegacao.dart](frontend/lib/features/navigation_demo/presentation/pagina_login_navegacao.dart)
+  - [pagina_shell_navegacao.dart](frontend/lib/features/navigation_demo/presentation/pagina_shell_navegacao.dart)
+  - [pagina_configuracoes_navegacao.dart](frontend/lib/features/navigation_demo/presentation/pagina_configuracoes_navegacao.dart)
+- **Objetivo:** demonstrar Drawer e BottomNavigationBar funcionando juntos.
+- **O que ela mostra:**
+  - rotas nomeadas centralizadas em [rotas_nomeadas_app.dart](frontend/lib/core/navigation/rotas_nomeadas_app.dart);
+  - `Drawer` com Configuracoes, Sobre e Logout;
+  - `BottomNavigationBar` com 3 abas: Inicio, Busca e Perfil;
+  - `IndexedStack` com `Navigator` aninhado para preservar o historico de cada aba;
+  - uso de `pushNamed`, `pushReplacementNamed` e `Navigator.pop` com resultado;
+  - logs com `debugPrint` para evidenciar as operacoes de navegacao.
+
+### 5) Atividade de Estado Global
+
+- **Telas:**
+  - [pagina_estado_local_setstate.dart](frontend/lib/features/global_state/presentation/pagina_estado_local_setstate.dart)
+  - [pagina_estado_global_demo.dart](frontend/lib/features/global_state/presentation/pagina_estado_global_demo.dart)
+  - [pagina_controle_estado_global.dart](frontend/lib/features/global_state/presentation/pagina_controle_estado_global.dart)
+- **Classe de estado:** [estado_global_demo_store.dart](frontend/lib/features/global_state/models/estado_global_demo_store.dart)
+- **Objetivo:** comparar uma tela com estado local usando `setState` com uma versao usando `Provider + ChangeNotifier`.
+- **O que ela mostra:**
+  - estado local preso a uma tela na versao "Antes com setState";
+  - estado compartilhado em uma classe separada na versao com Provider;
+  - consumo do estado com `Consumer`, `context.watch` e `context.read`;
+  - mais de um widget e mais de uma tela reagindo as mesmas mudancas;
+  - modificacao do estado pela interface, como preparar rodada, alternar modo e marcar jogadores.
+
+## Entregas auxiliares
+
+- [relatorio_estado_global.md](frontend/entregas/relatorio_estado_global.md)
+- [relatorio_estado_global.pdf](frontend/entregas/relatorio_estado_global.pdf)
 
 ## Comandos uteis
 
