@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:quem_e_o_impostor/core/constants/ativos_pixel.dart';
 import 'package:quem_e_o_impostor/core/navigation/rotas_nomeadas_app.dart';
 import 'package:quem_e_o_impostor/features/navigation_demo/models/detalhe_secao_args.dart';
 import 'package:quem_e_o_impostor/shared/widgets/cartao_app.dart';
+import 'package:quem_e_o_impostor/shared/widgets/icone_ativo_pixel.dart';
 
 class NavigationDemoShellPage extends StatefulWidget {
   const NavigationDemoShellPage({super.key});
@@ -87,19 +89,19 @@ class _NavigationDemoShellPageState extends State<NavigationDemoShellPage> {
       _DemoTabConfig(
         tabId: 'inicio',
         label: 'Inicio',
-        icon: Icons.home_outlined,
+        iconAsset: PixelAssets.gamepad,
         navigatorKey: _navigatorKeys[0],
       ),
       _DemoTabConfig(
         tabId: 'busca',
         label: 'Busca',
-        icon: Icons.search,
+        iconAsset: PixelAssets.search,
         navigatorKey: _navigatorKeys[1],
       ),
       _DemoTabConfig(
         tabId: 'perfil',
         label: 'Perfil',
-        icon: Icons.person_outline,
+        iconAsset: PixelAssets.user,
         navigatorKey: _navigatorKeys[2],
       ),
     ];
@@ -112,43 +114,10 @@ class _NavigationDemoShellPageState extends State<NavigationDemoShellPage> {
       },
       child: Scaffold(
         appBar: AppBar(title: const Text('App da atividade de navegacao')),
-        drawer: Drawer(
-          child: SafeArea(
-            child: ListView(
-              padding: EdgeInsets.zero,
-              children: [
-                const DrawerHeader(
-                  decoration: BoxDecoration(color: Color(0xFF000080)),
-                  child: Align(
-                    alignment: Alignment.bottomLeft,
-                    child: Text(
-                      'Acoes complementares',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 20,
-                      ),
-                    ),
-                  ),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.settings),
-                  title: const Text('Configuracoes'),
-                  onTap: _openSettings,
-                ),
-                ListTile(
-                  leading: const Icon(Icons.info_outline),
-                  title: const Text('Sobre'),
-                  onTap: _showAbout,
-                ),
-                ListTile(
-                  leading: const Icon(Icons.logout),
-                  title: const Text('Logout'),
-                  onTap: _logout,
-                ),
-              ],
-            ),
-          ),
+        drawer: _Win95Drawer(
+          onSettings: _openSettings,
+          onAbout: _showAbout,
+          onLogout: _logout,
         ),
         body: IndexedStack(
           index: _currentIndex,
@@ -161,17 +130,10 @@ class _NavigationDemoShellPageState extends State<NavigationDemoShellPage> {
               )
               .toList(),
         ),
-        bottomNavigationBar: BottomNavigationBar(
+        bottomNavigationBar: _Win95Taskbar(
+          tabs: tabs,
           currentIndex: _currentIndex,
-          onTap: _selectTab,
-          items: tabs
-              .map(
-                (tab) => BottomNavigationBarItem(
-                  icon: Icon(tab.icon),
-                  label: tab.label,
-                ),
-              )
-              .toList(),
+          onSelected: _selectTab,
         ),
       ),
     );
@@ -181,15 +143,264 @@ class _NavigationDemoShellPageState extends State<NavigationDemoShellPage> {
 class _DemoTabConfig {
   final String tabId;
   final String label;
-  final IconData icon;
+  final String iconAsset;
   final GlobalKey<NavigatorState> navigatorKey;
 
   const _DemoTabConfig({
     required this.tabId,
     required this.label,
-    required this.icon,
+    required this.iconAsset,
     required this.navigatorKey,
   });
+}
+
+class _Win95Drawer extends StatelessWidget {
+  final VoidCallback onSettings;
+  final VoidCallback onAbout;
+  final VoidCallback onLogout;
+
+  const _Win95Drawer({
+    required this.onSettings,
+    required this.onAbout,
+    required this.onLogout,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Drawer(
+      backgroundColor: const Color(0xFFC0C0C0),
+      child: SafeArea(
+        child: Column(
+          children: [
+            Container(
+              margin: const EdgeInsets.all(8),
+              decoration: const BoxDecoration(
+                color: Color(0xFFC0C0C0),
+                border: Border(
+                  top: BorderSide(color: Colors.white, width: 2),
+                  left: BorderSide(color: Colors.white, width: 2),
+                  right: BorderSide(color: Colors.black, width: 2),
+                  bottom: BorderSide(color: Colors.black, width: 2),
+                ),
+              ),
+              child: Column(
+                children: [
+                  Container(
+                    width: double.infinity,
+                    color: const Color(0xFF000080),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 7,
+                    ),
+                    child: const Text(
+                      'Menu da atividade',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.all(10),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Acoes complementares',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            _Win95MenuButton(
+              iconAsset: PixelAssets.settings,
+              label: 'Configuracoes',
+              onTap: onSettings,
+            ),
+            _Win95MenuButton(
+              iconAsset: PixelAssets.book,
+              label: 'Sobre',
+              onTap: onAbout,
+            ),
+            _Win95MenuButton(
+              iconAsset: PixelAssets.delete,
+              label: 'Logout',
+              onTap: onLogout,
+            ),
+            const Spacer(),
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(8),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(
+                  top: BorderSide(color: Color(0xFF808080), width: 2),
+                  left: BorderSide(color: Color(0xFF808080), width: 2),
+                  right: BorderSide(color: Colors.white, width: 2),
+                  bottom: BorderSide(color: Colors.white, width: 2),
+                ),
+              ),
+              child: const Text(
+                'IMPOSTOR_OS NAV',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Win95MenuButton extends StatelessWidget {
+  final String iconAsset;
+  final String label;
+  final VoidCallback onTap;
+
+  const _Win95MenuButton({
+    required this.iconAsset,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          decoration: const BoxDecoration(
+            color: Color(0xFFC0C0C0),
+            border: Border(
+              top: BorderSide(color: Colors.white, width: 2),
+              left: BorderSide(color: Colors.white, width: 2),
+              right: BorderSide(color: Colors.black, width: 2),
+              bottom: BorderSide(color: Colors.black, width: 2),
+            ),
+          ),
+          child: Row(
+            children: [
+              PixelAssetIcon(assetPath: iconAsset, size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Win95Taskbar extends StatelessWidget {
+  final List<_DemoTabConfig> tabs;
+  final int currentIndex;
+  final ValueChanged<int> onSelected;
+
+  const _Win95Taskbar({
+    required this.tabs,
+    required this.currentIndex,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Color(0xFFC0C0C0),
+        border: Border(top: BorderSide(color: Colors.white, width: 2)),
+      ),
+      padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
+      child: SafeArea(
+        top: false,
+        child: Row(
+          children: [
+            for (var index = 0; index < tabs.length; index++) ...[
+              Expanded(
+                child: _Win95TaskButton(
+                  tab: tabs[index],
+                  selected: index == currentIndex,
+                  onTap: () => onSelected(index),
+                ),
+              ),
+              if (index != tabs.length - 1) const SizedBox(width: 6),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Win95TaskButton extends StatelessWidget {
+  final _DemoTabConfig tab;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _Win95TaskButton({
+    required this.tab,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFFE6E6E6) : const Color(0xFFC0C0C0),
+          border: Border(
+            top: BorderSide(
+              color: selected ? Colors.black : Colors.white,
+              width: 2,
+            ),
+            left: BorderSide(
+              color: selected ? Colors.black : Colors.white,
+              width: 2,
+            ),
+            right: BorderSide(
+              color: selected ? Colors.white : Colors.black,
+              width: 2,
+            ),
+            bottom: BorderSide(
+              color: selected ? Colors.white : Colors.black,
+              width: 2,
+            ),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            PixelAssetIcon(assetPath: tab.iconAsset, size: 18),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                tab.label,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.black,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _TabNavigatorHost extends StatelessWidget {

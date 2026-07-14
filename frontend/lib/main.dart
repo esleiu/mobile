@@ -9,6 +9,7 @@ import 'package:quem_e_o_impostor/features/global_state/presentation/pagina_esta
 import 'package:quem_e_o_impostor/features/navigation_demo/presentation/pagina_configuracoes_navegacao.dart';
 import 'package:quem_e_o_impostor/features/navigation_demo/presentation/pagina_login_navegacao.dart';
 import 'package:quem_e_o_impostor/features/navigation_demo/presentation/pagina_shell_navegacao.dart';
+import 'package:quem_e_o_impostor/features/secure_auth/presentation/pagina_atividade_autenticacao_segura.dart';
 
 import 'core/theme/tema_app.dart';
 import 'features/home/presentation/pagina_inicial.dart';
@@ -46,6 +47,7 @@ class ImpostorApp extends StatelessWidget {
           AppRoutes.navigationDemoShell: (_) => const NavigationDemoShellPage(),
           AppRoutes.navigationDemoSettings: (_) =>
               const NavigationDemoSettingsPage(),
+          AppRoutes.secureAuthActivity: (_) => const SecureAuthActivityPage(),
           AppRoutes.localStateBefore: (_) => const LocalStateBeforePage(),
           AppRoutes.globalStateDemo: (_) => const GlobalStateDemoPage(),
           AppRoutes.globalStateControl: (_) => const GlobalStateControlPage(),

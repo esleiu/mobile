@@ -1,48 +1,59 @@
 # Quem e o Impostor?
 
-Projeto com backend em Node.js + app mobile em Flutter para o jogo local **Quem e o Impostor?**, com estilo visual Win95.
+Projeto com backend principal em Django REST Framework + SimpleJWT e app mobile
+em Flutter para o jogo local **Quem e o Impostor?**, com estilo visual Win95.
 
 ## Estrutura
 
 ```text
 quem_e_o_impostor/
-  backend/
+  backend_django/   # API principal com JWT
+  backend/          # API Node legada
   frontend/
 ```
 
 ## Stack
 
-- **Backend:** Node.js + Express + CORS
+- **Backend principal:** Django REST Framework + SimpleJWT
+- **Backend legado:** Node.js + Express
 - **Frontend:** Flutter (Material)
-- **Persistencia local:** SharedPreferences
+- **Token JWT:** `flutter_secure_storage`
+- **Banco local:** SQLite com `sqflite`
+- **Preferencias nao sensiveis:** `SharedPreferences`
 - **HTTP client:** `http`
 - **Audio:** `audioplayers`
 - **Estado global:** Provider + ChangeNotifier
 
-## Backend
+## Backend Django + JWT
 
-Pasta: [`backend`](backend)
+Pasta: [`backend_django`](backend_django)
 
 ### Rotas
 
-- `GET /`
-- `GET /categorias`
-- `GET /dica?categoria=Comidas`
-- fallback `404`:
+- `POST /api/token/` - recebe `username` e `password`;
+- `POST /api/token/refresh/` - recebe `refresh`;
+- `GET /api/categorias/` - exige `Authorization: Bearer <access>`;
+- `GET /categorias` e `GET /dica` - compatibilidade com o jogo original.
 
-```json
-{ "erro": "Rota nao encontrada" }
-```
+O contrato segue o exemplo do professor em
+[`graconlima/DDM-HIBRIDO-2026.1`](https://github.com/graconlima/DDM-HIBRIDO-2026.1)
+e a API de referencia na branch `aut_jwt` de
+[`graconlima/biblioteca`](https://github.com/graconlima/biblioteca/tree/aut_jwt).
 
 ### Rodar backend
 
 ```bash
-cd backend
-npm install
-npm start
+cd backend_django
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py seed_demo_user
+.venv/bin/python manage.py runserver 0.0.0.0:8000
 ```
 
-Servidor sobe em: `http://localhost:3000`
+Servidor local: `http://localhost:8000`
+
+Credenciais de demonstracao: `aluno` / `Senha@123`.
 
 ## Frontend (Flutter)
 
@@ -52,18 +63,21 @@ Pasta: [`frontend`](frontend)
 
 Configurada em [`configuracao_api.dart`](frontend/lib/core/services/configuracao_api.dart):
 
-- Padrao (emulador Android): `http://10.0.2.2:3000`
+- Padrao (emulador Android): `http://10.0.2.2:8000`
 - Pode sobrescrever com `--dart-define=API_BASE_URL=...`
+- HTTP local so e permitido quando `ALLOW_INSECURE_HTTP=true`.
 
 ### Rodar no emulador Android
 
 ```bash
 cd frontend
 flutter pub get
-flutter run
+flutter run \
+  --dart-define=API_BASE_URL=http://10.0.2.2:8000 \
+  --dart-define=ALLOW_INSECURE_HTTP=true
 ```
 
-> Importante: o backend precisa estar rodando na porta `3000`.
+> Importante: o backend Django precisa estar rodando na porta `8000`.
 
 ### Rodar em celular Android fisico (mesma rede Wi-Fi)
 
@@ -71,15 +85,15 @@ flutter run
 2. Suba o backend:
 
 ```bash
-cd backend
-npm start
+cd backend_django
+.venv/bin/python manage.py runserver 0.0.0.0:8000
 ```
 
 3. Descubra o IP local do seu computador (ex.: `192.168.0.20`).
 4. No celular, teste no navegador:
 
 ```text
-http://192.168.0.20:3000
+http://192.168.0.20:8000
 ```
 
 Se abrir o JSON da API, a rede esta ok.
@@ -87,14 +101,16 @@ Se abrir o JSON da API, a rede esta ok.
 5. Rode o app Flutter apontando para esse IP com `--dart-define`:
 
 ```bash
-flutter run --dart-define=API_BASE_URL=http://192.168.0.20:3000
+flutter run \
+  --dart-define=API_BASE_URL=http://192.168.0.20:8000 \
+  --dart-define=ALLOW_INSECURE_HTTP=true
 ```
 
-> `10.0.2.2` funciona apenas no emulador Android.  
-> Em celular fisico, use sempre `http://IP_DO_COMPUTADOR:3000`.
+> `10.0.2.2` funciona apenas no emulador Android. Em celular fisico, use o IP
+> do computador. HTTP e uma excecao exclusiva do desenvolvimento.
 
 6. Se nao conectar, verifique:
-- firewall liberando a porta `3000`;
+- firewall liberando a porta `8000`;
 - celular e computador na mesma sub-rede;
 - roteador sem isolamento entre clientes Wi-Fi.
 
@@ -106,12 +122,36 @@ flutter run --dart-define=API_BASE_URL=http://192.168.0.20:3000
 4. Revelacao secreta por jogador (flip card)
 5. Discussao
 6. Resultado
-7. Salvamento no historico local
+7. Salvamento no historico SQLite
 
-## Persistencia local (SharedPreferences)
+## Persistencia local
+
+### SQLite (`sqflite`)
+
+O historico de partidas utiliza a tabela `partidas`, criada automaticamente:
+
+```text
+id INTEGER PRIMARY KEY AUTOINCREMENT
+jogadores TEXT NOT NULL       # lista convertida para JSON
+categoria TEXT NOT NULL
+palavra TEXT NOT NULL
+impostor TEXT NOT NULL
+data TEXT NOT NULL            # ISO 8601
+observacao TEXT NOT NULL
+favorito INTEGER NOT NULL     # 0 ou 1
+```
+
+A tela **Historico SQLite** permite inserir, listar, editar, favoritar, excluir
+individualmente, limpar todos os registros e buscar com SQL `LIKE` por
+categoria, palavra, impostor, jogador ou observacao. O historico antigo salvo
+em SharedPreferences e migrado uma unica vez para o banco.
+
+Implementacao baseada no arquivo `exemplos_sqflite.dart` do repositorio
+[`graconlima/DDM-HIBRIDO-2026.1`](https://github.com/graconlima/DDM-HIBRIDO-2026.1).
+
+### SharedPreferences
 
 - `ultimos_jogadores`
-- `historico_partidas`
 - `tema_escuro`
 - `tema_terminal`
 - chaves de demo (atividade API + persistencia)
@@ -131,6 +171,8 @@ flutter run --dart-define=API_BASE_URL=http://192.168.0.20:3000
 - Atividade API + Persistencia
 - Atividade Navegacao
 - Atividade Estado Global
+- Atividade Autenticacao Segura JWT
+- Persistencia SQLite com CRUD e busca
 
 ## Detalhamento das telas de atividade
 
@@ -151,7 +193,7 @@ flutter run --dart-define=API_BASE_URL=http://192.168.0.20:3000
 - **Tela:** [pagina_atividade_eventos.dart](frontend/lib/features/activities/presentation/pagina_atividade_eventos.dart)
 - **Objetivo:** demonstrar ciclo de eventos (acao -> processamento -> feedback).
 - **Eventos implementados:**
-  - `TextField` com `onChanged` e validacao em tempo real (minimo 3 caracteres);
+  - `TextField` com `onChanged` e validacao em tempo real (minimo 5 caracteres);
   - botao **Adicionar jogador** com `onPressed` condicional;
   - botao **Limpar lista** com confirmacao via `AlertDialog`;
   - area de gesto com `InkWell`:
@@ -203,18 +245,73 @@ flutter run --dart-define=API_BASE_URL=http://192.168.0.20:3000
   - mais de um widget e mais de uma tela reagindo as mesmas mudancas;
   - modificacao do estado pela interface, como preparar rodada, alternar modo e marcar jogadores.
 
+### 6) Atividade de Autenticacao Segura JWT
+
+- **Tela:** [pagina_atividade_autenticacao_segura.dart](frontend/lib/features/secure_auth/presentation/pagina_atividade_autenticacao_segura.dart)
+- **Fluxo:** login -> armazenamento seguro -> consulta Bearer -> lista protegida.
+- **Seguranca:**
+  - salva apenas o access token no `flutter_secure_storage`;
+  - nunca exibe nem registra o token;
+  - recupera o token antes de cada consulta protegida;
+  - em `401`, apaga o token e retorna automaticamente ao login;
+  - diferencia timeout, servidor indisponivel, credenciais invalidas, JSON
+    invalido e falha do armazenamento seguro.
+- **Demonstracao:** o botao `Simular token invalido (401)` facilita comprovar
+  a invalidacao automatica da sessao.
+
+### 7) Atividade de Persistencia SQLite
+
+- **Modelo:** [partida.dart](frontend/lib/core/models/partida.dart), com
+  `toMap()`, `fromMap()` e `copyWith()`.
+- **Banco:** [banco_partidas.dart](frontend/lib/core/database/banco_partidas.dart),
+  responsavel pela criacao automatica da tabela e operacoes SQL assincronas.
+- **Repositorio:** [repositorio_partidas.dart](frontend/lib/core/repositories/repositorio_partidas.dart),
+  que centraliza CRUD e migracao do historico legado.
+- **Interface:** [pagina_historico.dart](frontend/lib/features/history/presentation/pagina_historico.dart),
+  com formulario de inclusao/edicao, lista, favoritos, exclusao e busca local.
+- **Persistencia automatica:** ao finalizar uma rodada, o resultado e inserido
+  no SQLite e continua disponivel apos reiniciar o aplicativo.
+
+### HTTPS em producao
+
+O manifesto Android principal bloqueia HTTP. Somente as variantes debug/profile
+liberam cleartext para o servidor local. Uma compilacao de producao deve usar:
+
+```bash
+flutter build apk --release \
+  --dart-define=API_BASE_URL=https://api.seu-dominio.com \
+  --dart-define=ALLOW_INSECURE_HTTP=false
+```
+
+O Django deve ser publicado atras de um proxy HTTPS confiavel com
+`DJANGO_ENV=production`, segredo forte e hosts permitidos configurados.
+
 ## Entregas auxiliares
 
 - [relatorio_estado_global.md](frontend/entregas/relatorio_estado_global.md)
 - [relatorio_estado_global.pdf](frontend/entregas/relatorio_estado_global.pdf)
+- [relatorio_autenticacao_segura.pdf](output/pdf/relatorio_autenticacao_segura.pdf)
+- [relatorio_persistencia_sqlite.pdf](output/pdf/relatorio_persistencia_sqlite.pdf)
+
+O relatorio SQLite ja contem a pagina tecnica. Para incluir automaticamente a
+segunda pagina com as capturas feitas pela equipe, salve duas ou tres imagens
+em `output/capturas/` usando estes nomes:
+
+- `sqlite-antes.png`;
+- `sqlite-depois.png`;
+- `sqlite-busca.png` (opcional).
+
+Depois execute `python3 tools/gerar_relatorio_sqlite.py`. O PDF sera atualizado
+mantendo o limite maximo de duas paginas.
 
 ## Comandos uteis
 
-### Backend
+### Backend Django
 
 ```bash
-cd backend
-npm start
+cd backend_django
+.venv/bin/python manage.py test
+.venv/bin/python manage.py runserver 0.0.0.0:8000
 ```
 
 ### Frontend

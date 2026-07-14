@@ -3,7 +3,7 @@ import 'package:quem_e_o_impostor/core/constants/ativos_pixel.dart';
 import 'package:quem_e_o_impostor/core/constants/ativos_png_pixel.dart';
 import 'package:quem_e_o_impostor/core/models/partida.dart';
 import 'package:quem_e_o_impostor/core/navigation/rota_pagina_app.dart';
-import 'package:quem_e_o_impostor/core/services/servico_armazenamento.dart';
+import 'package:quem_e_o_impostor/core/repositories/repositorio_partidas.dart';
 import 'package:quem_e_o_impostor/features/home/presentation/pagina_inicial.dart';
 import 'package:quem_e_o_impostor/features/splash/presentation/pagina_splash_win95.dart';
 import 'package:quem_e_o_impostor/shared/widgets/botao_app.dart';
@@ -33,8 +33,10 @@ class ResultadoPage extends StatefulWidget {
 }
 
 class _ResultadoPageState extends State<ResultadoPage> {
-  final StorageService _storageService = StorageService();
-  bool _salvouNoHistorico = false;
+  final PartidaRepository _partidaRepository = PartidaRepository();
+  bool _salvamentoIniciado = false;
+  bool _partidaSalva = false;
+  String? _erroSalvamento;
 
   Future<void> _noopThemeChange(bool _) async {}
 
@@ -57,8 +59,8 @@ class _ResultadoPageState extends State<ResultadoPage> {
   }
 
   Future<void> _salvarPartida() async {
-    if (_salvouNoHistorico) return;
-    _salvouNoHistorico = true;
+    if (_salvamentoIniciado) return;
+    _salvamentoIniciado = true;
 
     final partida = Partida(
       jogadores: widget.jogadores,
@@ -67,7 +69,16 @@ class _ResultadoPageState extends State<ResultadoPage> {
       impostor: widget.impostor,
       data: DateTime.now(),
     );
-    await _storageService.adicionarPartidaHistorico(partida);
+    try {
+      await _partidaRepository.insert(partida);
+      if (!mounted) return;
+      setState(() => _partidaSalva = true);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _erroSalvamento = 'Não foi possível salvar a partida no SQLite.';
+      });
+    }
   }
 
   @override
@@ -152,6 +163,33 @@ class _ResultadoPageState extends State<ResultadoPage> {
                               ),
                             )
                             .toList(),
+                      ),
+                    ],
+                  ),
+                ),
+                AppCard(
+                  margin: const EdgeInsets.only(bottom: 14),
+                  child: Row(
+                    children: [
+                      Icon(
+                        _erroSalvamento != null
+                            ? Icons.error_outline
+                            : _partidaSalva
+                            ? Icons.storage
+                            : Icons.sync,
+                        color: _erroSalvamento != null
+                            ? const Color(0xFF8B0000)
+                            : const Color(0xFF000080),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          _erroSalvamento ??
+                              (_partidaSalva
+                                  ? 'Partida persistida no banco SQLite.'
+                                  : 'Salvando partida no banco SQLite...'),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ],
                   ),

@@ -8,6 +8,8 @@ import 'package:quem_e_o_impostor/core/models/partida.dart';
 class StorageService {
   static const String _ultimosJogadoresKey = 'ultimos_jogadores';
   static const String _historicoPartidasKey = 'historico_partidas';
+  static const String _historicoMigradoSqliteKey =
+      'historico_migrado_para_sqlite';
   static const String _temaEscuroKey = 'tema_escuro';
   static const String _temaTerminalKey = 'tema_terminal';
 
@@ -21,15 +23,7 @@ class StorageService {
     return prefs.getStringList(_ultimosJogadoresKey) ?? <String>[];
   }
 
-  Future<void> salvarHistorico(List<Partida> partidas) async {
-    final prefs = await SharedPreferences.getInstance();
-    final encoded = partidas
-        .map((partida) => jsonEncode(partida.toJson()))
-        .toList();
-    await prefs.setStringList(_historicoPartidasKey, encoded);
-  }
-
-  Future<List<Partida>> carregarHistorico() async {
+  Future<List<Partida>> carregarHistoricoLegado() async {
     final prefs = await SharedPreferences.getInstance();
     final encoded = prefs.getStringList(_historicoPartidasKey) ?? <String>[];
     return encoded
@@ -39,15 +33,15 @@ class StorageService {
         .toList();
   }
 
-  Future<void> adicionarPartidaHistorico(Partida partida) async {
-    final historico = await carregarHistorico();
-    historico.insert(0, partida);
-    await salvarHistorico(historico);
+  Future<bool> historicoMigradoParaSqlite() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_historicoMigradoSqliteKey) ?? false;
   }
 
-  Future<void> limparHistorico() async {
+  Future<void> finalizarMigracaoHistoricoSqlite() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_historicoPartidasKey);
+    await prefs.setBool(_historicoMigradoSqliteKey, true);
   }
 
   Future<void> salvarTemaEscuro(bool temaEscuro) async {

@@ -19,13 +19,13 @@ class _AtividadeEventosPageState extends State<AtividadeEventosPage> {
   String _nomeAtual = '';
   String? _erro;
 
-  bool get _nomeValido => _nomeAtual.trim().length >= 3;
+  bool get _nomeValido => _nomeAtual.trim().length >= 5;
 
   void _onNomeChanged(String valor) {
     debugPrint('Texto digitado: $valor');
     setState(() {
       _nomeAtual = valor;
-      _erro = valor.trim().length < 3 ? 'Digite ao menos 3 caracteres.' : null;
+      _erro = valor.trim().length < 5 ? 'Digite ao menos 5 caracteres.' : null;
     });
   }
 

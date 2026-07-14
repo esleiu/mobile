@@ -3,6 +3,16 @@
 # Node
 backend/node_modules/
 
+# Python / Django
+backend_django/.venv/
+backend_django/db.sqlite3
+backend_django/**/__pycache__/
+backend_django/**/*.pyc
+
+# Artefatos temporarios e capturas anexadas separadamente no Moodle
+tmp/
+output/capturas/
+
 # Flutter / Dart
 frontend/.dart_tool/
 frontend/.flutter-plugins
@@ -14,5 +24,5 @@ frontend/.metadata
 
 # Android/Gradle local files
 frontend/android/.gradle/
+frontend/android/.kotlin/
 frontend/android/local.properties
-

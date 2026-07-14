@@ -109,7 +109,7 @@ class HomePage extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       AppButton(
-                        text: 'Historico',
+                        text: 'Historico SQLite',
                         pixelAsset: PixelAssets.history,
                         pngAsset: PixelPngAssets.consoleB,
                         badgePixelAsset: PixelAssets.book,
@@ -170,6 +170,22 @@ class HomePage extends StatelessWidget {
                             ),
                             const SizedBox(height: 8),
                             const _AtividadeInfoItem(
+                              titulo: 'Persistencia SQLite',
+                              descricao:
+                                  'Historico de partidas com sqflite, criacao automatica da tabela, CRUD completo, favoritos e busca SQL local.',
+                              arquivo:
+                                  'lib/features/history/presentation/pagina_historico.dart',
+                            ),
+                            const SizedBox(height: 8),
+                            const _AtividadeInfoItem(
+                              titulo: 'Autenticacao Segura JWT',
+                              descricao:
+                                  'Login no Django SimpleJWT, access token no flutter_secure_storage, Bearer token, consulta protegida e tratamento automatico de 401.',
+                              arquivo:
+                                  'lib/features/secure_auth/presentation/pagina_atividade_autenticacao_segura.dart',
+                            ),
+                            const SizedBox(height: 8),
+                            const _AtividadeInfoItem(
                               titulo: 'Estado Global',
                               descricao:
                                   'Demo com Provider + ChangeNotifier, compartilhando estado entre widgets e telas sem usar setState.',
@@ -208,6 +224,14 @@ class HomePage extends StatelessWidget {
                                 context,
                                 const AtividadeApiPersistenciaPage(),
                               ),
+                            ),
+                            const SizedBox(height: 8),
+                            AppButton(
+                              text: 'Autenticacao Segura JWT',
+                              icon: Icons.security,
+                              onPressed: () => Navigator.of(
+                                context,
+                              ).pushNamed(AppRoutes.secureAuthActivity),
                             ),
                             const SizedBox(height: 8),
                             AppButton(
