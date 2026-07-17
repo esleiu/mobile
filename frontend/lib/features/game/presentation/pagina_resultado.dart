@@ -19,6 +19,7 @@ class ResultadoPage extends StatefulWidget {
   final String categoria;
   final String palavraSecreta;
   final String impostor;
+  final Map<String, int> votos;
 
   const ResultadoPage({
     super.key,
@@ -26,6 +27,7 @@ class ResultadoPage extends StatefulWidget {
     required this.categoria,
     required this.palavraSecreta,
     required this.impostor,
+    this.votos = const {},
   });
 
   @override
@@ -167,6 +169,34 @@ class _ResultadoPageState extends State<ResultadoPage> {
                     ],
                   ),
                 ),
+                if (widget.votos.isNotEmpty)
+                  AppCard(
+                    margin: const EdgeInsets.only(bottom: 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Votos da BitDogLab',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        ...widget.votos.entries.map(
+                          (entry) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 3),
+                            child: Text(
+                              '${entry.key}: ${entry.value} voto(s)',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 AppCard(
                   margin: const EdgeInsets.only(bottom: 14),
                   child: Row(

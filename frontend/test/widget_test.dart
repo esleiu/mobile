@@ -13,6 +13,7 @@ void main() {
     }
 
     expect(find.text('Quem e o Impostor?'), findsWidgets);
+    expect(find.text('Conectar BitDogLab'), findsOneWidget);
     expect(find.text('Nova partida'), findsOneWidget);
     expect(find.text('Exemplo API + Persistencia'), findsOneWidget);
   });

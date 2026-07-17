@@ -3,9 +3,12 @@ import random
 from rest_framework import permissions, status as http_status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
+from rest_framework.generics import ListCreateAPIView
 from rest_framework.views import APIView
 
 from .data import CATEGORIES, HINTS
+from .models import VotingResult
+from .serializers import VotingResultSerializer
 
 
 @api_view(['GET'])
@@ -53,3 +56,11 @@ def public_hint(request):
         )
 
     return Response({'categoria': category, 'dica': random.choice(hints)})
+
+
+class VotingResultListCreateView(ListCreateAPIView):
+    """Recebe o resultado consolidado pelo celular depois da votacao BLE."""
+
+    permission_classes = [permissions.AllowAny]
+    queryset = VotingResult.objects.all()
+    serializer_class = VotingResultSerializer

@@ -4,6 +4,8 @@
 backend/node_modules/
 
 # Python / Django
+__pycache__/
+*.py[cod]
 backend_django/.venv/
 backend_django/db.sqlite3
 backend_django/**/__pycache__/

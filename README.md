@@ -7,15 +7,13 @@ em Flutter para o jogo local **Quem e o Impostor?**, com estilo visual Win95.
 
 ```text
 quem_e_o_impostor/
-  backend_django/   # API principal com JWT
-  backend/          # API Node legada
+  backend_django/   # API Django REST Framework com JWT
   frontend/
 ```
 
 ## Stack
 
-- **Backend principal:** Django REST Framework + SimpleJWT
-- **Backend legado:** Node.js + Express
+- **Backend:** Django REST Framework + SimpleJWT
 - **Frontend:** Flutter (Material)
 - **Token JWT:** `flutter_secure_storage`
 - **Banco local:** SQLite com `sqflite`

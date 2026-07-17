@@ -6,7 +6,7 @@ import 'package:quem_e_o_impostor/shared/widgets/cartao_app.dart';
 import 'package:quem_e_o_impostor/shared/widgets/etiqueta_arcade.dart';
 import 'package:quem_e_o_impostor/shared/widgets/icone_ativo_pixel.dart';
 
-import 'pagina_resultado.dart';
+import 'pagina_votacao_bitdog.dart';
 
 class DiscussaoPage extends StatelessWidget {
   final List<String> jogadores;
@@ -89,7 +89,7 @@ class DiscussaoPage extends StatelessWidget {
                 onPressed: () {
                   Navigator.of(context).pushReplacement(
                     appPageRoute(
-                      ResultadoPage(
+                      BitDogVotingPage(
                         jogadores: jogadores,
                         categoria: categoria,
                         palavraSecreta: palavraSecreta,

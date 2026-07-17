@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:quem_e_o_impostor/core/navigation/rotas_nomeadas_app.dart';
+import 'package:quem_e_o_impostor/core/services/servico_ble_bitdog.dart';
 import 'package:quem_e_o_impostor/core/services/servico_som_win95.dart';
 import 'package:quem_e_o_impostor/features/global_state/models/estado_global_demo_store.dart';
 import 'package:quem_e_o_impostor/features/global_state/presentation/pagina_controle_estado_global.dart';
@@ -33,8 +34,11 @@ class ImpostorApp extends StatelessWidget {
       onThemeChanged: _noopThemeChange,
     );
 
-    return ChangeNotifierProvider(
-      create: (_) => GlobalStateDemoStore(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => GlobalStateDemoStore()),
+        ChangeNotifierProvider(create: (_) => BitDogBleService()),
+      ],
       child: MaterialApp(
         title: 'Quem e o Impostor?',
         debugShowCheckedModeBanner: false,

@@ -3,6 +3,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from api.views import (
     ProtectedCategoriesView,
+    VotingResultListCreateView,
     public_categories,
     public_hint,
     status,
@@ -17,6 +18,11 @@ urlpatterns = [
         'api/categorias/',
         ProtectedCategoriesView.as_view(),
         name='protected_categories',
+    ),
+    path(
+        'api/votacoes/',
+        VotingResultListCreateView.as_view(),
+        name='voting_results',
     ),
     # Compatibilidade com as telas originais do jogo.
     path('categorias', public_categories, name='public_categories'),

@@ -12,7 +12,7 @@ class ActivityDemoTexts {
 
   static const String apiCardTitle = 'Bloco API';
   static const String apiCardDescription =
-      'Busca categorias do backend local em http://10.0.2.2:3000/categorias.';
+      'Busca categorias do backend Django configurado para o aplicativo.';
   static const String apiFetchButton = 'Buscar categorias';
   static const String apiLoadingLabel = 'Carregando categorias...';
   static const String apiErrorPrefix = 'Erro na API:';

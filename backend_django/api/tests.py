@@ -50,3 +50,35 @@ class JwtAuthenticationTests(APITestCase):
             HTTP_AUTHORIZATION='Bearer token.invalido.assinatura',
         )
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class VotingResultTests(APITestCase):
+    def test_saves_voting_result_without_login(self):
+        payload = {
+            'session_id': 'rodada-123',
+            'players': ['Ana', 'Beto', 'Caio'],
+            'category': 'Animais',
+            'suspected_impostor': 'Beto',
+            'actual_impostor': 'Caio',
+            'votes': {'Ana': 0, 'Beto': 2, 'Caio': 1},
+        }
+
+        response = self.client.post('/api/votacoes/', payload, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data['votes']['Beto'], 2)
+
+    def test_rejects_invalid_vote_count(self):
+        payload = {
+            'session_id': 'rodada-invalida',
+            'players': ['Ana', 'Beto', 'Caio'],
+            'category': 'Animais',
+            'suspected_impostor': 'Beto',
+            'actual_impostor': 'Caio',
+            'votes': {'Beto': -1},
+        }
+
+        response = self.client.post('/api/votacoes/', payload, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)

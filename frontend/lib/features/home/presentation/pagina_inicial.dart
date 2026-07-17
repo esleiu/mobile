@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'package:quem_e_o_impostor/core/constants/ativos_pixel.dart';
 import 'package:quem_e_o_impostor/core/navigation/rotas_nomeadas_app.dart';
 import 'package:quem_e_o_impostor/core/constants/ativos_png_pixel.dart';
 import 'package:quem_e_o_impostor/core/navigation/rota_pagina_app.dart';
+import 'package:quem_e_o_impostor/core/services/servico_ble_bitdog.dart';
 import 'package:quem_e_o_impostor/features/activities/presentation/pagina_atividade_api_persistencia.dart';
 import 'package:quem_e_o_impostor/features/activities/presentation/pagina_atividade_eventos.dart';
 import 'package:quem_e_o_impostor/features/activities/presentation/pagina_atividade_layout.dart';
@@ -32,6 +36,7 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bitDog = context.watch<BitDogBleService>();
     return Scaffold(
       appBar: AppBar(title: const Text('Quem e o Impostor?')),
       body: SafeArea(
@@ -95,6 +100,62 @@ class HomePage extends StatelessWidget {
                                     ),
                                   )
                                   .toList(),
+                            ),
+                          ],
+                        ),
+                      ),
+                      AppCard(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  bitDog.connected
+                                      ? Icons.bluetooth_connected
+                                      : Icons.bluetooth,
+                                  color: bitDog.connected
+                                      ? const Color(0xFF006400)
+                                      : const Color(0xFF000080),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'BitDogLab',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      Text(bitDog.status),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            AppButton(
+                              text: bitDog.busy
+                                  ? 'Procurando BitDogLab...'
+                                  : bitDog.connected
+                                  ? 'Desconectar BitDogLab'
+                                  : 'Conectar BitDogLab',
+                              icon: bitDog.connected
+                                  ? Icons.bluetooth_disabled
+                                  : Icons.bluetooth_searching,
+                              onPressed: bitDog.busy
+                                  ? null
+                                  : () {
+                                      if (bitDog.connected) {
+                                        unawaited(bitDog.disconnect());
+                                      } else {
+                                        unawaited(bitDog.connect());
+                                      }
+                                    },
                             ),
                           ],
                         ),
