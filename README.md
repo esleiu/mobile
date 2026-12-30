@@ -17,17 +17,17 @@
   <img alt="SQLite" src="https://img.shields.io/badge/Dados-SQLite-126D90?style=flat-square&logo=sqlite&logoColor=white">
 </p>
 
-## 🕹️ O jogo
+## O jogo
 
 Impostor 95 é um jogo local para **3 ou mais jogadores**. Em cada rodada, todos recebem uma palavra secreta, exceto o impostor. Os participantes discutem, tentam identificar quem está blefando e votam em um suspeito.
 
 O diferencial desta branch é a **urna física BitDogLab**: em vez de fazer a votação apenas na tela, os jogadores interagem com a placa usando joystick e botões. O aplicativo contabiliza os votos, revela o resultado e envia a apuração ao backend.
 
-| 🎮 Aplicativo | 🗳️ Votação física | 💾 Persistência |
+| Aplicativo | Votação física | Persistência |
 | :--- | :--- | :--- |
 | Cadastro, categorias da API, revelação individual e discussão | OLED, joystick, botões A/B, matriz de LEDs, feedback RGB e sonoro | Histórico SQLite no celular e resultados enviados à API Django |
 
-## 🧩 Do celular à urna
+## Do celular à urna
 
 ```mermaid
 flowchart LR
@@ -49,7 +49,7 @@ flowchart LR
 - **BitDogLab v6.3:** firmware MicroPython que anuncia o dispositivo `BitDogVote` e troca mensagens via BLE UART com o celular.
 - **SQLite:** histórico com cadastro, edição, exclusão, favoritos e busca; SharedPreferences para preferências não sensíveis.
 
-## 🗳️ Como acontece uma rodada
+## Como acontece uma rodada
 
 1. Cadastre os jogadores e selecione uma categoria.
 2. Passe o celular individualmente para revelar a palavra secreta ou o papel de impostor.
@@ -60,7 +60,7 @@ flowchart LR
 
 O resultado é apresentado na interface e na placa. O aplicativo salva a partida no histórico local e tenta registrar a votação na API.
 
-## 🔌 Executando o projeto
+## Executando o projeto
 
 ### 1. Clonar a branch com integração embarcada
 
@@ -146,7 +146,7 @@ Implementação: [serviço BLE](frontend/lib/core/services/servico_ble_bitdog.da
 
 </details>
 
-## 🗂️ Organização
+## Organização
 
 ```text
 mobile/
@@ -174,7 +174,7 @@ mobile/
 
 A consulta protegida de categorias usa JWT e o token de acesso é guardado em armazenamento seguro no celular. As rotas públicas, incluindo votação, fazem parte da demonstração local; antes de expor a API em produção, devem ser revisadas suas permissões e configurações de segurança.
 
-## 🧪 Testes e documentação
+## Testes e documentação
 
 ```bash
 # Backend (com o ambiente virtual ativado)
