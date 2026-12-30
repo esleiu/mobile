@@ -108,7 +108,7 @@ O redirecionamento ADB permite que o app acesse o backend do computador sem depe
 <details>
 <summary><strong>Alternativas: Wi-Fi e emulador Android</strong></summary>
 
-Com o computador e o celular na mesma rede local, substitua a URL por `http://IP_DO_COMPUTADOR:8000`. No macOS, obtenha o IP com `ifconfig en0`. No emulador Android, use `http://10.0.2.2:8000`. Mantenha o backend ativo.
+Com o computador e o celular na mesma rede local, substitua a URL por `http://IP_DO_COMPUTADOR:8000`. No emulador Android, use `http://10.0.2.2:8000`. Mantenha o backend ativo.
 
 ```bash
 flutter run --dart-define=API_BASE_URL=http://IP_DO_COMPUTADOR:8000 \
@@ -125,8 +125,6 @@ A URL é configurada em [configuracao_api.dart](frontend/lib/core/services/confi
 - Copie [bitdog_votacao_ble.py](firmware/bitdog_votacao_ble.py) para a placa como `main.py` (por exemplo, usando Thonny). Se já houver um firmware, faça backup antes de substituir.
 - Reinicie a placa e ligue o Bluetooth do Android.
 - No Impostor 95, toque em **Conectar BitDogLab** e conceda as permissões solicitadas. O app procura `BitDogVote` diretamente por BLE; não é necessário parear pelo menu do Android.
-
-O endereço IP da API não é usado para a conexão com a placa.
 
 <details>
 <summary><strong>Protocolo BLE UART</strong></summary>
