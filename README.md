@@ -1,323 +1,204 @@
-# Quem e o Impostor?
+<p align="center">
+  <img src="docs/impostor95-banner.svg" alt="Impostor 95 — arte pixelada de um celular e uma BitDogLab conectados" width="960">
+</p>
 
-Projeto com backend principal em Django REST Framework + SimpleJWT e app mobile
-em Flutter para o jogo local **Quem e o Impostor?**, com estilo visual Win95.
+<h1 align="center">Impostor 95</h1>
 
-## Estrutura
+<p align="center">
+  <strong>Um jogo de dedução social que conecta o mundo mobile ao hardware.</strong><br>
+  Estética retrô, votação física por Bluetooth e uma API para registrar os resultados.
+</p>
 
-```text
-quem_e_o_impostor/
-  backend_django/   # API Django REST Framework com JWT
-  frontend/
+<p align="center">
+  <img alt="Flutter" src="https://img.shields.io/badge/Flutter-Dart-24B6E0?style=flat-square&logo=flutter&logoColor=white">
+  <img alt="Django REST" src="https://img.shields.io/badge/API-Django%20REST-206A50?style=flat-square&logo=django&logoColor=white">
+  <img alt="MicroPython" src="https://img.shields.io/badge/Firmware-MicroPython-ED7558?style=flat-square&logo=micropython&logoColor=white">
+  <img alt="Bluetooth Low Energy" src="https://img.shields.io/badge/Conex%C3%A3o-BLE-6955D9?style=flat-square&logo=bluetooth&logoColor=white">
+  <img alt="SQLite" src="https://img.shields.io/badge/Dados-SQLite-126D90?style=flat-square&logo=sqlite&logoColor=white">
+</p>
+
+## 🕹️ O jogo
+
+Impostor 95 é um jogo local para **3 ou mais jogadores**. Em cada rodada, todos recebem uma palavra secreta, exceto o impostor. Os participantes discutem, tentam identificar quem está blefando e votam em um suspeito.
+
+O diferencial desta branch é a **urna física BitDogLab**: em vez de fazer a votação apenas na tela, os jogadores interagem com a placa usando joystick e botões. O aplicativo contabiliza os votos, revela o resultado e envia a apuração ao backend.
+
+| 🎮 Aplicativo | 🗳️ Votação física | 💾 Persistência |
+| :--- | :--- | :--- |
+| Cadastro, categorias da API, revelação individual e discussão | OLED, joystick, botões A/B, matriz de LEDs, feedback RGB e sonoro | Histórico SQLite no celular e resultados enviados à API Django |
+
+## 🧩 Do celular à urna
+
+```mermaid
+flowchart LR
+    D["Django REST API<br/>Categorias · JWT · resultados"]
+    F["Flutter<br/>Partida e apuração"]
+    B["BitDogLab v6.3<br/>MicroPython · OLED · joystick"]
+    S[("SQLite<br/>Histórico local")]
+    D <-->|HTTP / HTTPS| F
+    F <-->|Bluetooth LE| B
+    F --> S
+    style D fill:#23624e,color:#fff,stroke:#8bc6a6
+    style F fill:#1f7590,color:#fff,stroke:#73d5ef
+    style B fill:#65488c,color:#fff,stroke:#e6b3ff
+    style S fill:#955237,color:#fff,stroke:#ffd48a
 ```
 
-## Stack
+- **Flutter + Dart:** interface com inspiração visual nos sistemas desktop dos anos 90, pixel art, gerenciamento de estado com Provider e ChangeNotifier.
+- **Django REST Framework:** categorias, dicas, autenticação JWT e registro dos resultados da votação.
+- **BitDogLab v6.3:** firmware MicroPython que anuncia o dispositivo `BitDogVote` e troca mensagens via BLE UART com o celular.
+- **SQLite:** histórico com cadastro, edição, exclusão, favoritos e busca; SharedPreferences para preferências não sensíveis.
 
-- **Backend:** Django REST Framework + SimpleJWT
-- **Frontend:** Flutter (Material)
-- **Token JWT:** `flutter_secure_storage`
-- **Banco local:** SQLite com `sqflite`
-- **Preferencias nao sensiveis:** `SharedPreferences`
-- **HTTP client:** `http`
-- **Audio:** `audioplayers`
-- **Estado global:** Provider + ChangeNotifier
+## 🗳️ Como acontece uma rodada
 
-## Backend Django + JWT
+1. Cadastre os jogadores e selecione uma categoria.
+2. Passe o celular individualmente para revelar a palavra secreta ou o papel de impostor.
+3. Discuta as pistas com o grupo.
+4. Conecte a BitDogLab e finalize a fase de discussão.
+5. Cada jogador seleciona um candidato com o **joystick** e confirma com **A**.
+6. Pressione **B** para passar ao próximo eleitor. Ao terminar, o aplicativo apura os votos e revela quem era o impostor.
 
-Pasta: [`backend_django`](backend_django)
+O resultado é apresentado na interface e na placa. O aplicativo salva a partida no histórico local e tenta registrar a votação na API.
 
-### Rotas
+## 🔌 Executando o projeto
 
-- `POST /api/token/` - recebe `username` e `password`;
-- `POST /api/token/refresh/` - recebe `refresh`;
-- `GET /api/categorias/` - exige `Authorization: Bearer <access>`;
-- `GET /categorias` e `GET /dica` - compatibilidade com o jogo original.
+### 1. Clonar a branch com integração embarcada
 
-O contrato segue o exemplo do professor em
-[`graconlima/DDM-HIBRIDO-2026.1`](https://github.com/graconlima/DDM-HIBRIDO-2026.1)
-e a API de referencia na branch `aut_jwt` de
-[`graconlima/biblioteca`](https://github.com/graconlima/biblioteca/tree/aut_jwt).
+```bash
+git clone --branch bitdoglab https://github.com/esleiu/mobile.git
+cd mobile
+```
 
-### Rodar backend
+Requisitos: Flutter/Dart, Python 3, Android SDK Platform-Tools (`adb`) e uma BitDogLab v6.3 com firmware MicroPython compatível.
+
+### 2. Iniciar o backend
+
+Em um terminal, na raiz do repositório:
 
 ```bash
 cd backend_django
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python manage.py migrate
-.venv/bin/python manage.py seed_demo_user
-.venv/bin/python manage.py runserver 0.0.0.0:8000
+source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_demo_user
+python manage.py runserver 0.0.0.0:8000
 ```
 
-Servidor local: `http://localhost:8000`
+Acesse `http://localhost:8000/` para verificar se a API está respondendo.
 
-Credenciais de demonstracao: `aluno` / `Senha@123`.
+O usuário de demonstração criado pelo comando de seed é `aluno` / `Senha@123`. Use essas credenciais apenas no ambiente de desenvolvimento.
 
-## Frontend (Flutter)
+### 3. Instalar no Android via USB
 
-Pasta: [`frontend`](frontend)
-
-### URL da API
-
-Configurada em [`configuracao_api.dart`](frontend/lib/core/services/configuracao_api.dart):
-
-- Padrao (emulador Android): `http://10.0.2.2:8000`
-- Pode sobrescrever com `--dart-define=API_BASE_URL=...`
-- HTTP local so e permitido quando `ALLOW_INSECURE_HTTP=true`.
-
-### Rodar no emulador Android
+Ative a **depuração USB** no Android, conecte o cabo de dados e aceite a autorização no aparelho. Em outro terminal, na raiz do repositório:
 
 ```bash
+adb devices -l
+adb reverse tcp:8000 tcp:8000
+
 cd frontend
 flutter pub get
-flutter run \
-  --dart-define=API_BASE_URL=http://10.0.2.2:8000 \
+flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000 \
   --dart-define=ALLOW_INSECURE_HTTP=true
 ```
 
-> Importante: o backend Django precisa estar rodando na porta `8000`.
+O redirecionamento ADB permite que o app acesse o backend do computador sem depender do IP da rede Wi-Fi. Se houver vários aparelhos conectados, use `adb -s SERIAL reverse tcp:8000 tcp:8000` e `flutter run -d SERIAL` com os mesmos parâmetros.
 
-### Rodar em celular Android fisico (mesma rede Wi-Fi)
+<details>
+<summary><strong>Alternativas: Wi-Fi e emulador Android</strong></summary>
 
-1. **Mac/PC e celular precisam estar na mesma rede Wi-Fi** (evite rede Guest/isolada).
-2. Suba o backend:
-
-```bash
-cd backend_django
-.venv/bin/python manage.py runserver 0.0.0.0:8000
-```
-
-3. Descubra o IP local do seu computador (ex.: `192.168.0.20`).
-4. No celular, teste no navegador:
-
-```text
-http://192.168.0.20:8000
-```
-
-Se abrir o JSON da API, a rede esta ok.
-
-5. Rode o app Flutter apontando para esse IP com `--dart-define`:
+Com o computador e o celular na mesma rede local, substitua a URL por `http://IP_DO_COMPUTADOR:8000`. No macOS, obtenha o IP com `ifconfig en0`. No emulador Android, use `http://10.0.2.2:8000`. Mantenha o backend ativo.
 
 ```bash
-flutter run \
-  --dart-define=API_BASE_URL=http://192.168.0.20:8000 \
+flutter run --dart-define=API_BASE_URL=http://IP_DO_COMPUTADOR:8000 \
   --dart-define=ALLOW_INSECURE_HTTP=true
 ```
 
-> `10.0.2.2` funciona apenas no emulador Android. Em celular fisico, use o IP
-> do computador. HTTP e uma excecao exclusiva do desenvolvimento.
+A URL é configurada em [configuracao_api.dart](frontend/lib/core/services/configuracao_api.dart). HTTP é permitido apenas para desenvolvimento (debug/profile no Android); em produção, configure HTTPS e `ALLOW_INSECURE_HTTP=false`.
 
-6. Se nao conectar, verifique:
-- firewall liberando a porta `8000`;
-- celular e computador na mesma sub-rede;
-- roteador sem isolamento entre clientes Wi-Fi.
+</details>
 
-## Fluxo do jogo
+### 4. Preparar a BitDogLab
 
-1. Cadastrar jogadores
-2. Carregar categorias da API
-3. Sortear categoria/palavra/impostor
-4. Revelacao secreta por jogador (flip card)
-5. Discussao
-6. Resultado
-7. Salvamento no historico SQLite
+- Instale MicroPython compatível com a placa e garanta que o módulo `ssd1306.py` esteja disponível nela.
+- Copie [bitdog_votacao_ble.py](firmware/bitdog_votacao_ble.py) para a placa como `main.py` (por exemplo, usando Thonny). Se já houver um firmware, faça backup antes de substituir.
+- Reinicie a placa e ligue o Bluetooth do Android.
+- No Impostor 95, toque em **Conectar BitDogLab** e conceda as permissões solicitadas. O app procura `BitDogVote` diretamente por BLE; não é necessário parear pelo menu do Android.
 
-## Persistencia local
+O endereço IP da API não é usado para a conexão com a placa.
 
-### SQLite (`sqflite`)
+<details>
+<summary><strong>Protocolo BLE UART</strong></summary>
 
-O historico de partidas utiliza a tabela `partidas`, criada automaticamente:
+Serviço: `6e400001-b5a3-f393-e0a9-e50e24dcca9e`  
+RX (escrita): `6e400002-b5a3-f393-e0a9-e50e24dcca9e`  
+TX (notificações): `6e400003-b5a3-f393-e0a9-e50e24dcca9e`
+
+| Mensagem | Direção | Função |
+| --- | --- | --- |
+| `X` | App → placa | Limpa a lista atual |
+| `C\|índice\|nome` | App → placa | Cadastra um candidato |
+| `B\|eleitor\|total\|nome` | App → placa | Inicia a vez de um eleitor |
+| `VOTE\|eleitor\|candidato` | Placa → app | Informa o voto confirmado |
+| `NEXT\|eleitor` | Placa → app | Solicita o próximo eleitor |
+| `R\|acerto\|impostor` | App → placa | Exibe o resultado |
+
+Implementação: [serviço BLE](frontend/lib/core/services/servico_ble_bitdog.dart) e [firmware](firmware/bitdog_votacao_ble.py).
+
+</details>
+
+## 🗂️ Organização
 
 ```text
-id INTEGER PRIMARY KEY AUTOINCREMENT
-jogadores TEXT NOT NULL       # lista convertida para JSON
-categoria TEXT NOT NULL
-palavra TEXT NOT NULL
-impostor TEXT NOT NULL
-data TEXT NOT NULL            # ISO 8601
-observacao TEXT NOT NULL
-favorito INTEGER NOT NULL     # 0 ou 1
+mobile/
+├── frontend/          # App Flutter
+│   ├── lib/core/      # Modelos, banco, serviços e navegação
+│   ├── lib/features/  # Telas e fluxos do jogo
+│   ├── assets/        # Recursos visuais e sonoros
+│   └── test/          # Testes Flutter
+├── backend_django/    # API REST, autenticação e persistência
+├── firmware/          # Firmware da urna BLE
+└── docs/              # Documentação técnica
 ```
 
-A tela **Historico SQLite** permite inserir, listar, editar, favoritar, excluir
-individualmente, limpar todos os registros e buscar com SQL `LIKE` por
-categoria, palavra, impostor, jogador ou observacao. O historico antigo salvo
-em SharedPreferences e migrado uma unica vez para o banco.
+### Endpoints da API
 
-Implementacao baseada no arquivo `exemplos_sqflite.dart` do repositorio
-[`graconlima/DDM-HIBRIDO-2026.1`](https://github.com/graconlima/DDM-HIBRIDO-2026.1).
+| Método | Endpoint | Finalidade |
+| --- | --- | --- |
+| GET | `/` | Verificar disponibilidade |
+| GET | `/categorias` | Categorias públicas do jogo |
+| GET | `/dica?categoria=...` | Gerar dica de uma categoria |
+| POST | `/api/token/` | Obter tokens JWT |
+| POST | `/api/token/refresh/` | Renovar token |
+| GET | `/api/categorias/` | Consultar categorias com JWT |
+| GET / POST | `/api/votacoes/` | Consultar e registrar resultados |
 
-### SharedPreferences
+A consulta protegida de categorias usa JWT e o token de acesso é guardado em armazenamento seguro no celular. As rotas públicas, incluindo votação, fazem parte da demonstração local; antes de expor a API em produção, devem ser revisadas suas permissões e configurações de segurança.
 
-- `ultimos_jogadores`
-- `tema_escuro`
-- `tema_terminal`
-- chaves de demo (atividade API + persistencia)
-
-## Telas principais
-
-- Home
-- Jogadores (estilo terminal)
-- Configuracao da partida
-- Revelacao
-- Discussao
-- Resultado
-- Historico
-- Configuracoes
-- Atividade Layout
-- Atividade Eventos
-- Atividade API + Persistencia
-- Atividade Navegacao
-- Atividade Estado Global
-- Atividade Autenticacao Segura JWT
-- Persistencia SQLite com CRUD e busca
-
-## Detalhamento das telas de atividade
-
-### 1) Atividade de Layout Responsivo
-
-- **Tela:** [pagina_atividade_layout.dart](frontend/lib/features/activities/presentation/pagina_atividade_layout.dart)
-- **Objetivo:** demonstrar estrutura de widgets e responsividade minima.
-- **O que ela mostra:**
-  - 3 secoes visuais (cabecalho, conteudo e acoes);
-  - uso de `Column`/`Row`, `Expanded`/`Flexible`, `Padding`/`SizedBox`;
-  - troca de layout por largura com `LayoutBuilder`:
-    - `< 600`: layout mobile;
-    - `>= 600`: layout wide.
-- **Observacao:** tela didatica, sem API e sem persistencia.
-
-### 2) Atividade de Tratamento de Eventos
-
-- **Tela:** [pagina_atividade_eventos.dart](frontend/lib/features/activities/presentation/pagina_atividade_eventos.dart)
-- **Objetivo:** demonstrar ciclo de eventos (acao -> processamento -> feedback).
-- **Eventos implementados:**
-  - `TextField` com `onChanged` e validacao em tempo real (minimo 5 caracteres);
-  - botao **Adicionar jogador** com `onPressed` condicional;
-  - botao **Limpar lista** com confirmacao via `AlertDialog`;
-  - area de gesto com `InkWell`:
-    - `onTap` (SnackBar com dica);
-    - `onLongPress` (AlertDialog com regras).
-- **Encadeamento:** ao adicionar o 3o jogador, dispara automaticamente dialogo de minimo atingido.
-
-### 3) Atividade de API + Persistencia Local
-
-- **Tela:** [pagina_atividade_api_persistencia.dart](frontend/lib/features/activities/presentation/pagina_atividade_api_persistencia.dart)
-- **Objetivo:** comprovar consumo de API e armazenamento local no dispositivo.
-- **Bloco API:**
-  - busca categorias no backend (`GET /categorias`);
-  - trata loading, sucesso e erro amigavel.
-- **Bloco Persistencia Local:**
-  - salva, carrega e limpa anotacao de teste com `SharedPreferences`;
-  - feedback visual com `SnackBar`.
-- **Servicos relacionados:**
-  - [servico_api_palavra.dart](frontend/lib/core/services/servico_api_palavra.dart)
-  - [servico_armazenamento.dart](frontend/lib/core/services/servico_armazenamento.dart)
-
-### 4) Atividade de Navegacao
-
-- **Telas:**
-  - [pagina_login_navegacao.dart](frontend/lib/features/navigation_demo/presentation/pagina_login_navegacao.dart)
-  - [pagina_shell_navegacao.dart](frontend/lib/features/navigation_demo/presentation/pagina_shell_navegacao.dart)
-  - [pagina_configuracoes_navegacao.dart](frontend/lib/features/navigation_demo/presentation/pagina_configuracoes_navegacao.dart)
-- **Objetivo:** demonstrar Drawer e BottomNavigationBar funcionando juntos.
-- **O que ela mostra:**
-  - rotas nomeadas centralizadas em [rotas_nomeadas_app.dart](frontend/lib/core/navigation/rotas_nomeadas_app.dart);
-  - `Drawer` com Configuracoes, Sobre e Logout;
-  - `BottomNavigationBar` com 3 abas: Inicio, Busca e Perfil;
-  - `IndexedStack` com `Navigator` aninhado para preservar o historico de cada aba;
-  - uso de `pushNamed`, `pushReplacementNamed` e `Navigator.pop` com resultado;
-  - logs com `debugPrint` para evidenciar as operacoes de navegacao.
-
-### 5) Atividade de Estado Global
-
-- **Telas:**
-  - [pagina_estado_local_setstate.dart](frontend/lib/features/global_state/presentation/pagina_estado_local_setstate.dart)
-  - [pagina_estado_global_demo.dart](frontend/lib/features/global_state/presentation/pagina_estado_global_demo.dart)
-  - [pagina_controle_estado_global.dart](frontend/lib/features/global_state/presentation/pagina_controle_estado_global.dart)
-- **Classe de estado:** [estado_global_demo_store.dart](frontend/lib/features/global_state/models/estado_global_demo_store.dart)
-- **Objetivo:** comparar uma tela com estado local usando `setState` com uma versao usando `Provider + ChangeNotifier`.
-- **O que ela mostra:**
-  - estado local preso a uma tela na versao "Antes com setState";
-  - estado compartilhado em uma classe separada na versao com Provider;
-  - consumo do estado com `Consumer`, `context.watch` e `context.read`;
-  - mais de um widget e mais de uma tela reagindo as mesmas mudancas;
-  - modificacao do estado pela interface, como preparar rodada, alternar modo e marcar jogadores.
-
-### 6) Atividade de Autenticacao Segura JWT
-
-- **Tela:** [pagina_atividade_autenticacao_segura.dart](frontend/lib/features/secure_auth/presentation/pagina_atividade_autenticacao_segura.dart)
-- **Fluxo:** login -> armazenamento seguro -> consulta Bearer -> lista protegida.
-- **Seguranca:**
-  - salva apenas o access token no `flutter_secure_storage`;
-  - nunca exibe nem registra o token;
-  - recupera o token antes de cada consulta protegida;
-  - em `401`, apaga o token e retorna automaticamente ao login;
-  - diferencia timeout, servidor indisponivel, credenciais invalidas, JSON
-    invalido e falha do armazenamento seguro.
-- **Demonstracao:** o botao `Simular token invalido (401)` facilita comprovar
-  a invalidacao automatica da sessao.
-
-### 7) Atividade de Persistencia SQLite
-
-- **Modelo:** [partida.dart](frontend/lib/core/models/partida.dart), com
-  `toMap()`, `fromMap()` e `copyWith()`.
-- **Banco:** [banco_partidas.dart](frontend/lib/core/database/banco_partidas.dart),
-  responsavel pela criacao automatica da tabela e operacoes SQL assincronas.
-- **Repositorio:** [repositorio_partidas.dart](frontend/lib/core/repositories/repositorio_partidas.dart),
-  que centraliza CRUD e migracao do historico legado.
-- **Interface:** [pagina_historico.dart](frontend/lib/features/history/presentation/pagina_historico.dart),
-  com formulario de inclusao/edicao, lista, favoritos, exclusao e busca local.
-- **Persistencia automatica:** ao finalizar uma rodada, o resultado e inserido
-  no SQLite e continua disponivel apos reiniciar o aplicativo.
-
-### HTTPS em producao
-
-O manifesto Android principal bloqueia HTTP. Somente as variantes debug/profile
-liberam cleartext para o servidor local. Uma compilacao de producao deve usar:
+## 🧪 Testes e documentação
 
 ```bash
-flutter build apk --release \
-  --dart-define=API_BASE_URL=https://api.seu-dominio.com \
-  --dart-define=ALLOW_INSECURE_HTTP=false
-```
-
-O Django deve ser publicado atras de um proxy HTTPS confiavel com
-`DJANGO_ENV=production`, segredo forte e hosts permitidos configurados.
-
-## Entregas auxiliares
-
-- [relatorio_estado_global.md](frontend/entregas/relatorio_estado_global.md)
-- [relatorio_estado_global.pdf](frontend/entregas/relatorio_estado_global.pdf)
-- [relatorio_autenticacao_segura.pdf](output/pdf/relatorio_autenticacao_segura.pdf)
-- [relatorio_persistencia_sqlite.pdf](output/pdf/relatorio_persistencia_sqlite.pdf)
-
-O relatorio SQLite ja contem a pagina tecnica. Para incluir automaticamente a
-segunda pagina com as capturas feitas pela equipe, salve duas ou tres imagens
-em `output/capturas/` usando estes nomes:
-
-- `sqlite-antes.png`;
-- `sqlite-depois.png`;
-- `sqlite-busca.png` (opcional).
-
-Depois execute `python3 tools/gerar_relatorio_sqlite.py`. O PDF sera atualizado
-mantendo o limite maximo de duas paginas.
-
-## Comandos uteis
-
-### Backend Django
-
-```bash
+# Backend (com o ambiente virtual ativado)
 cd backend_django
-.venv/bin/python manage.py test
-.venv/bin/python manage.py runserver 0.0.0.0:8000
-```
+python manage.py test
 
-### Frontend
-
-```bash
+# Frontend, em outro terminal na raiz
 cd frontend
-flutter pub get
 flutter analyze
 flutter test
-flutter run
 ```
+
+O projeto foi desenvolvido no contexto da disciplina de desenvolvimento mobile, com atividades de layout responsivo, eventos, API, navegação, estado global, autenticação JWT e persistência SQLite.
+
+- [Relatório de estado global](frontend/entregas/relatorio_estado_global.md)
+- [Relatório de autenticação segura](docs/relatorio_autenticacao_segura.md)
+- [Relatório de persistência SQLite](docs/relatorio_persistencia_sqlite.md)
+- [Referência da disciplina — DDM Híbrido](https://github.com/graconlima/DDM-HIBRIDO-2026.1)
+
+---
+
+<p align="center">
+  <strong>Impostor 95</strong> · Software mobile, sistemas embarcados e diversão em grupo.<br>
+  <sub>O visual retrô é uma homenagem à estética computacional dos anos 90.</sub>
+</p>
